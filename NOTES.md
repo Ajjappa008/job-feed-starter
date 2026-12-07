@@ -1,0 +1,6 @@
+# NOTES
+**What broke:** (1) `min_years` took the LAST number, so "0-2 yrs" -> 2 and "1-3 years" -> 3 and those freshers were dropped. (2) `normalize_city` looked up aliases case-sensitively, so "bangalore" worked but "Bangalore" did not. (3) `dedupe` keyed on raw company/title/city, so "Pune" vs "PUNE" and "Delhi" vs "New Delhi" slipped through as duplicates.
+**What I changed:** `min_years` takes the first number; city alias lookup is lowercased and whitespace-collapsed; `dedupe` keys on lowercased company + title + *normalized* city (URL is not in the key, so utm params can't matter). `load()` now finds data/jobs.json from any working directory.
+**Backend track:** `search(jobs, city, role_contains, fresher_only=True)` in `jobfeed/feed.py` (city matches via aliases, title match is case-insensitive substring, newest first). `app.py` serves it as `GET /jobs?city=Pune&q=analyst` (Flask; `fresher_only=false` is optional).
+**Also added:** `pytest.ini` (so plain `pytest -q` can import the package), `tests/test_search.py`, `requirements.txt`, `Procfile`. Original tests untouched.
+**Threw away:** nothing from the data (dedupe removes 94 of 325 posts as true duplicates). I did not fuzzy-match titles or change "fresher" (0 or 1 yrs): "Senior ... / Fresher" posts are odd but that is data, not code.
